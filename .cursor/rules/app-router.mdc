@@ -1,0 +1,48 @@
+---
+description: Next.js 14 App Router conventions for app/
+globs: app/**/*.{js,jsx}
+alwaysApply: false
+---
+
+# App Router Conventions
+
+## Server vs client components
+
+- **Default to server components.** No `'use client'` unless the file uses state, effects, refs, browser APIs, or event handlers.
+- Pages with forms or interactivity (e.g. `app/generate/page.js`) must be client components.
+- Never import `lib/openai.js` (or anything that reads `OPENAI_API_KEY`) into a client component.
+
+```jsx
+// ✅ GOOD — server component, no 'use client'
+export default function LandingPage() {
+  return <main>...</main>;
+}
+
+// ✅ GOOD — client component for interactivity
+'use client';
+import { useState } from 'react';
+export default function GeneratePage() { /* ... */ }
+```
+
+## Metadata & viewport
+
+- Static SEO metadata goes in the `metadata` export.
+- `themeColor`, `width`, `initialScale` belong in the `viewport` export (not `metadata`).
+
+## Fonts
+
+Load fonts via `next/font/google` in `app/layout.js`, expose as CSS variables (`--font-playfair`, `--font-dmsans`), and reference them through Tailwind `fontFamily`.
+
+## Data fetching
+
+- Mark routes that must run per-request with `export const dynamic = 'force-dynamic'`.
+- Wrap all `fetch` calls in try/catch and return a typed JSON shape.
+
+## Images
+
+- DALL·E URLs must be allowed in `next.config.js` `images.remotePatterns`.
+- Every `<img>` and `<Image>` requires meaningful `alt` text.
+
+## No layout shift
+
+Reserve space for async content (skeletons, fixed dimensions) — never let UI jump on data load.

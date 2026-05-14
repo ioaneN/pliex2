@@ -1,0 +1,55 @@
+---
+description: API route handler + OpenAI usage patterns
+globs: app/api/**/*.{js,jsx},lib/openai.js
+alwaysApply: false
+---
+
+# API Routes & OpenAI
+
+## Route handler shape
+
+```js
+import { NextResponse } from 'next/server';
+import openai from '@/lib/openai';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function POST(request) { /* ... */ }
+```
+
+## Validation
+
+Validate **every** field before calling OpenAI. Return `400` with `{ error: 'Missing required fields' }` on failure. Use allow-lists (`Set`) for enum-like fields.
+
+```js
+const ALLOWED_DURATIONS = new Set(['15s', '30s', '60s']);
+
+if (!ALLOWED_DURATIONS.has(duration) || typeof bpm !== 'number') {
+  return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+}
+```
+
+## Parallel calls
+
+Run independent OpenAI calls with `Promise.allSettled` so a non-critical failure (e.g. image) doesn't kill the whole request.
+
+```js
+const [chore, image] = await Promise.allSettled([choreographyCall, imageCall]);
+const previewImageUrl = image.status === 'fulfilled' ? image.value.data?.[0]?.url : null;
+```
+
+## JSON safety
+
+Always pass `response_format: { type: 'json_object' }` for structured responses, then parse defensively (try/catch + regex fallback for `{...}`). Reject on missing required fields.
+
+## Error handling
+
+- Wrap the handler in try/catch
+- `console.error` server-side with a `'PlieX:'` prefix for grep-ability
+- Return generic `{ error: 'Failed to generate choreography. Please try again.' }` with status 500
+- **Never** return raw OpenAI error messages or stack traces to the client
+
+## Singleton client
+
+Import the OpenAI client only from `@/lib/openai`. Do not instantiate `new OpenAI()` ad-hoc in route files.

@@ -1,0 +1,53 @@
+---
+description: React component patterns for components/
+globs: components/**/*.{js,jsx}
+alwaysApply: false
+---
+
+# Component Patterns
+
+## Shape
+
+- Functional components only, default export
+- File name = component name (`MoveCard.jsx` exports `MoveCard`)
+- Presentational components stay **pure** — no internal state, no fetch calls, no side effects. Take state via props.
+
+## JSDoc on every component
+
+```jsx
+/**
+ * Single move row in the generated routine list.
+ *
+ * @param {Object} props
+ * @param {number} props.number - 1-based step index.
+ * @param {string} props.name - Move name (e.g. "Body Roll").
+ * @param {boolean} [props.isLast=false] - Hides bottom border on last card.
+ * @returns {JSX.Element}
+ */
+export default function MoveCard({ number, name, isLast = false }) { /* ... */ }
+```
+
+## Controlled inputs
+
+Form components like `ControlPanel` accept `value` + `setValue` pairs. No `useState` inside.
+
+```jsx
+// ❌ BAD
+function ControlPanel() {
+  const [bpm, setBpm] = useState(120);
+  // ...
+}
+
+// ✅ GOOD
+function ControlPanel({ bpm, setBpm }) { /* ... */ }
+```
+
+## Accessibility
+
+- Buttons that act as toggles use `aria-pressed`; radio-style groups use `role="radiogroup"` + `aria-checked`
+- Decorative SVGs: `aria-hidden="true"`. Meaningful SVGs: wrap with `role="img"` and `aria-label`
+- Live regions for async UI: `aria-live="polite"` on output containers
+
+## Refs across components
+
+When a parent needs to scroll a child into view, expose the ref via `forwardRef` rather than reaching into the DOM.

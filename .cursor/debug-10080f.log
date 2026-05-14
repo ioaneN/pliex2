@@ -1,0 +1,1 @@
+{"sessionId":"10080f","runId":"post-fix","hypothesisId":"A","location":"app/api/generate/route.js:imageCall","message":"image call result after gpt-image-1 migration","data":{"imageStatus":"fulfilled","hasB64":true,"b64Length":1028344,"previewImageUrlReturned":true,"failureReason":null,"failureCode":null,"choreographyOk":true},"timestamp":1778753369545}

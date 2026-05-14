@@ -1,0 +1,44 @@
+---
+description: Code quality standards across the project
+alwaysApply: true
+---
+
+# Code Quality
+
+## Naming
+
+- `camelCase` for variables and functions
+- `PascalCase` for components and component files (`MoveCard.jsx`)
+- File names match the default export name
+
+## Comments & JSDoc
+
+- JSDoc every exported function/component with `@param`, `@returns`, `@typedef` as needed
+- Do **not** add narration comments (e.g. `// Define the function`, `// Increment counter`)
+- Comments only explain *why* (intent, trade-offs, constraints) — never *what*
+
+## Logging
+
+- No `console.log` in committed code
+- `console.error` allowed for server-side error reporting only
+
+```js
+// ❌ BAD
+console.log('user clicked', x);
+} catch (e) { console.log(e); }
+
+// ✅ GOOD
+} catch (err) {
+  console.error('PlieX: failed to generate', err);
+  return NextResponse.json({ error: 'Generic message' }, { status: 500 });
+}
+```
+
+## Errors
+
+- Every `fetch` and async call must have explicit error handling
+- Never throw raw error strings — wrap in `Error` with a clear message
+
+## Secrets
+
+- No hardcoded API keys, ever. Use `process.env.*` server-side only.

@@ -1,0 +1,34 @@
+---
+description: PlieX project context — stack, structure, and purpose
+alwaysApply: true
+---
+
+# PlieX
+
+AI-powered choreography generator for TikTok and Instagram Reels creators. Users describe a vibe and receive a full step-by-step routine plus a DALL·E pose preview.
+
+## Stack
+
+- **Next.js 14** App Router, server components by default, `'use client'` only when needed
+- **React 18**
+- **JavaScript** with JSDoc on all exported functions and components — no TypeScript
+- **Tailwind CSS** with custom brand tokens — no UI component libraries
+- **OpenAI**: `gpt-4o-mini` (choreography JSON) + `dall-e-2` (pose preview)
+- Path alias: `@/*` resolves to project root
+
+## Layout
+
+```
+app/
+  layout.js, page.js, globals.css
+  generate/page.js          # client component
+  api/generate/route.js     # POST handler
+components/                 # Navbar, ControlPanel, OutputPanel, MoveCard, StickFigures
+lib/openai.js               # singleton client
+```
+
+## Non-negotiables
+
+- `OPENAI_API_KEY` is server-only. Never import `lib/openai.js` from a client component.
+- Never expose raw OpenAI errors to the client — log server-side, return generic messages.
+- Mobile-first responsive design throughout.
